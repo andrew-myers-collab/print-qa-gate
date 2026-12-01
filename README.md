@@ -49,7 +49,8 @@ demo-out\grip_thin.stl: FAIL
 ```
 
 HTML report: one self-contained page with a colored badge per file and no JavaScript. CI builds it
-from the demo samples and uploads it as the `print-qa-report` artifact (link pending CI).
+from the demo samples and uploads it as the `print-qa-report` artifact of each
+[workflow run](https://github.com/andrew-myers-collab/print-qa-gate/actions/workflows/ci.yml).
 
 JSON report (`--format json`) has one object per file with `file`, `result`, `triangles`, `bbox`
 (`[minx, miny, minz, maxx, maxy, maxz]`), `size`, `volume_mm3`, `shells`, `min_wall_mm`, and
