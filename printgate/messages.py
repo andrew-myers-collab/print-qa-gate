@@ -54,8 +54,15 @@ MESSAGES = {
                "Set the warning wall value equal to or larger than the minimum wall value."),
 }
 
+# Checks that run only when a profile sets their optional field.
+OPTIONAL_MESSAGES = {
+    "OVER001": ("warning", "Parts of the model hang in the air.",
+                "Some surfaces point down with nothing under them. The print can sag or fail there.",
+                "Print with supports, or ask the designer for a version that needs fewer."),
+}
+
 
 def finding(check_id, data):
-    severity, title, meaning, action = MESSAGES[check_id]
+    severity, title, meaning, action = (MESSAGES.get(check_id) or OPTIONAL_MESSAGES[check_id])
     return {"id": check_id, "severity": severity, "title": title,
             "meaning": meaning, "action": action, "data": data}

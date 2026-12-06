@@ -52,6 +52,9 @@ def validate(p):
     samples = p.get("wall_samples", DEFAULT_SAMPLES)
     if not (_is_int(samples) and samples >= 1):
         raise ProfileError("PRO002", "%s: wall_samples must be an integer >= 1" % p["name"])
+    share = p.get("max_overhang_share")
+    if "max_overhang_share" in p and not (_is_number(share) and 0 <= share <= 1):
+        raise ProfileError("PRO002", "%s: max_overhang_share must be a number from 0 to 1" % p["name"])
     for axis in range(3):
         if min_size[axis] > max_size[axis]:
             raise ProfileError("PRO003", "%s: min_size %g > max_size %g on sorted axis %d"
@@ -59,12 +62,15 @@ def validate(p):
     if p["warn_wall"] < p["min_wall"]:
         raise ProfileError("PRO004", "%s: warn_wall %g < min_wall %g"
                            % (p["name"], p["warn_wall"], p["min_wall"]))
-    return {
+    clean = {
         "name": p["name"], "description": p["description"],
         "max_size": max_size, "min_size": min_size,
         "min_wall": float(p["min_wall"]), "warn_wall": float(p["warn_wall"]),
         "max_shells": p["max_shells"], "wall_samples": samples,
     }
+    if "max_overhang_share" in p:
+        clean["max_overhang_share"] = float(share)
+    return clean
 
 
 def load(path=None):
