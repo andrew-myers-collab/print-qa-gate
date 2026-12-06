@@ -1,6 +1,6 @@
 """Run every check on one file and decide the result."""
 
-from printgate import mesh, stl, wall
+from printgate import formats, mesh, overhang, stl, wall
 from printgate.messages import finding
 
 INCH = 25.4
@@ -83,14 +83,20 @@ def check_triangles(path, tris, profile, bed=DEFAULT_BED):
     if m["shells"] > profile["max_shells"]:
         out.append(finding("SHELL001", "%d separate piece(s), profile allows %d"
                            % (m["shells"], profile["max_shells"])))
+    if "max_overhang_share" in profile:
+        share = overhang.lowest_share(m["verts"], m["faces"])
+        rec["overhang_share"] = round(share, 4)
+        if share > profile["max_overhang_share"]:
+            out.append(finding("OVER001", "overhang share %.1f%% (limit %.1f%%)"
+                               % (share * 100, profile["max_overhang_share"] * 100)))
     rec["result"] = decide(out)
     return rec
 
 
 def check_file(path, profile, bed=DEFAULT_BED):
-    """Read one STL file and check it. The file is never changed."""
+    """Read one STL, OBJ, or 3MF file and check it. The file is never changed."""
     try:
-        tris = stl.read_stl(path)
+        tris = formats.read_model(path)
     except stl.StlError as exc:
         rec = _empty_record(path)
         rec["findings"].append(finding("MESH001", str(exc)))
